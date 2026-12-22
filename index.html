@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>魔釣 Pro｜瀬戸内タイラバ戦術盤（制作：魔釣のヤジさん）</title>
+  <meta name="description" content="制作：魔釣のヤジさん。明石海峡・鳴門海峡・小豆島・瀬戸大橋・友ヶ島の瀬戸内海タイラバ専用リアルタイム海況戦術アプリ。風・潮流・海水温から有利な釣り座（潮先）、冬の海苔パターンや当たりネクタイ、巻きスピードを瞬時に解析。" />
+  <meta name="keywords" content="魔釣のヤジさん,魔釣,魔釣Pro,タイラバ,瀬戸内タイラバ,明石タイラバ,鳴門タイラバ,小豆島タイラバ,釣り座,潮先,海苔パターン,冬タイラバ" />
+  <meta name="author" content="魔釣のヤジさん" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- OGP / SNSシェア設定 -->
+  <meta property="og:title" content="魔釣 Pro｜瀬戸内タイラバ戦術盤（制作：魔釣のヤジさん）" />
+  <meta property="og:description" content="明石・鳴門・瀬戸内海のタイラバ専用リアルタイム海況＆ネクタイ戦術解析アプリ。制作：魔釣のヤジさん。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="魔釣 Pro - 魔釣のヤジさん" />
+  <meta property="og:image" content="./logo.png" />
+
+  <!-- PWA / スマホホーム画面アイコン設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="魔釣 Pro" />
+  <link rel="icon" href="./logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+
+  <!-- Google検索向け 構造化データ (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "魔釣 Pro｜瀬戸内タイラバ戦術盤",
+    "alternateName": ["魔釣Pro", "魔釣のヤジさん タイラバアプリ"],
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "iOS, Android, Web",
+    "description": "制作：魔釣のヤジさん。明石海峡・鳴門海峡・小豆島・瀬戸大橋・友ヶ島の瀬戸内海タイラバに特化したリアルタイム海況・潮先・ネクタイ戦術解析アプリ。",
+    "author": {
+      "@type": "Person",
+      "name": "魔釣のヤジさん"
+    },
+    "creator": {
+      "@type": "Person",
+      "name": "魔釣のヤジさん"
+    },
+    "keywords": "魔釣のヤジさん,魔釣,魔釣Pro,瀬戸内タイラバ,明石タイラバ,鳴門タイラバ,潮先,冬タイラバ,海苔パターン"
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Shippori+Mincho:wght@800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy-dark: #0f172a;
+      --navy: #1e3c72;
+      --navy-light: #2a5298;
+      --accent: #e11d48;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 520px; margin: 0 auto; padding: 12px 12px 40px; }
+
+    /* ヘッダー */
+    .app-header {
+      text-align: center;
+      padding: 16px 12px 14px;
+      background: linear-gradient(135deg, #0f2027 0%, #203a43 55%, #2c5364 100%);
+      border-radius: 18px;
+      color: #fff;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(15, 32, 39, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .sub-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .brand-logo-img {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.85);
+      background: #881337;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+    .brand-logo-fallback {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: #881337;
+      border: 3px double #fff;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-family: 'Shippori Mincho', serif;
+      font-weight: 800; font-size: 19px; line-height: 1.02;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      flex-shrink: 0;
+    }
+    .app-header h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      color: #fff;
+    }
+    .app-subtitle {
+      font-size: 15px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin: 4px 0 6px;
+      letter-spacing: 1px;
+    }
+    .header-meta {
+      margin: 0;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .creator-badge {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(255,255,255,0.12);
+      padding: 2px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(253,230,138,0.35);
+    }
+
+    /* 設定パネル */
+    details.settings-panel {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    details.settings-panel summary {
+      padding: 12px 14px;
+      font-weight: 900;
+      font-size: 14px;
+      color: #1e293b;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+    }
+    details.settings-panel summary::-webkit-details-marker { display: none; }
+    details.settings-panel summary::after { content: "▼"; font-size: 11px; color: #64748b; transition: transform 0.2s; }
+    details.settings-panel[open] summary::after { transform: rotate(180deg); }
+    .settings-body { padding: 12px 14px 14px; border-top: 1px solid #e2e8f0; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 0;
+    }
+    .toggle-label { font-size: 13px; font-weight: 700; color: #1e293b; }
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #cbd5e1; transition: .25s; border-radius: 26px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+      background-color: white; transition: .25s; border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    input:checked + .slider { background-color: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    .gps-hint {
+      font-size: 11px; color: #0369a1; background: #e0f2fe;
+      padding: 6px 10px; border-radius: 8px; margin: 2px 0 10px;
+      font-weight: 700; line-height: 1.4;
+    }
+    .toggle-grid-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 11px; font-weight: 700; color: #475569; }
+    .form-group select {
+      width: 100%; padding: 9px 10px; border-radius: 9px;
+      border: 1px solid #cbd5e1; background: #f8fafc;
+      font-size: 13px; font-weight: 700; color: #0f172a;
+      font-family: inherit;
+    }
+    .status-bar {
+      font-size: 11px; color: #475569; font-weight: 700;
+      margin: 0 4px 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* タイムトラベル */
+    .time-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .time-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px;
+    }
+    .time-title { font-size: 13px; font-weight: 900; color: #1e293b; }
+    .time-pill {
+      font-size: 12px; font-weight: 900; color: #fff;
+      background: var(--accent); padding: 2px 10px; border-radius: 999px;
+    }
+    input[type="range"] {
+      width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer;
+    }
+    .time-ticks {
+      display: flex; justify-content: space-between;
+      font-size: 10px; color: #64748b; font-weight: 700; margin-top: 4px;
+    }
+
+    /* スコアカード */
+    .score-card {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: #fff; padding: 16px; border-radius: 16px;
+      text-align: center; margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(30,60,114,0.25);
+    }
+    .score-label { font-size: 13px; font-weight: 700; opacity: 0.92; }
+    .score-value { font-size: 52px; font-weight: 900; line-height: 1.05; margin: 4px 0; text-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+    .score-desc {
+      font-size: 13px; font-weight: 700;
+      background: rgba(255,255,255,0.2); padding: 4px 14px;
+      border-radius: 999px; display: inline-block;
+    }
+
+    /* 4大指標 */
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .metric-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .metric-title { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .metric-val { font-size: 20px; font-weight: 900; color: #1e293b; margin: 2px 0; }
+    .metric-sub { font-size: 11px; color: #0284c7; font-weight: 700; }
+    .metric-sub-warn { font-size: 11px; color: #dc2626; font-weight: 700; }
+
+    .alert-banner {
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      margin-bottom: 12px; display: none;
+    }
+    .alert-warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+    .alert-info { background: #e0f2fe; border: 1px solid #38bdf8; color: #075985; }
+
+    /* タブボタン（明確な切り替えUI） */
+    .tab-guide { text-align: center; font-size: 12px; font-weight: 700; color: #475569; margin: 6px 0 6px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      background: #e2e8f0; border: 2px solid #cbd5e1; border-radius: 12px;
+      padding: 12px 8px; font-family: inherit; font-weight: 900; font-size: 13px;
+      color: #475569; cursor: pointer; transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--navy); border-color: var(--navy); color: #fff;
+      box-shadow: 0 4px 12px rgba(30,60,114,0.3);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* 釣り座ボート図 */
+    .seat-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+      padding: 14px; border-radius: 16px; text-align: center;
+      border: 2px solid #38bdf8;
+    }
+    .boat-bow {
+      grid-column: 1 / -1; background: #334155; color: #fff;
+      padding: 8px; border-radius: 50% 50% 6px 6px; margin-bottom: 4px; font-size: 11px;
+    }
+    .boat-wind { font-size: 13px; font-weight: 900; margin-bottom: 2px; }
+    .boat-stern {
+      grid-column: 1 / -1; background: #64748b; color: #fff;
+      border-radius: 6px 6px 10px 10px; padding: 5px; font-size: 11px; margin-top: 4px;
+    }
+    .seat-cell {
+      background: #fff; padding: 10px 6px; border-radius: 8px;
+      border: 1px solid #cbd5e1; font-weight: 700; font-size: 13px; color: #475569;
+    }
+    .seat-best {
+      background: #fef08a; border: 2px solid #eab308; color: #b91c1c;
+      box-shadow: 0 0 12px rgba(234,179,8,0.65); transform: scale(1.03);
+    }
+    .seat-verdict {
+      text-align: center; margin: 8px 0 14px; font-weight: 900; color: #dc2626; font-size: 14px;
+    }
+
+    /* 戦術カード */
+    .tactic-card {
+      background: #fff; border-left: 5px solid #e74c3c; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .tactic-card.orange { border-left-color: #f59e0b; background: #fffbeb; }
+    .tactic-card.teal { border-left-color: #14b8a6; background: #f0fdfa; }
+    .tactic-card.blue { border-left-color: #3b82f6; background: #eff6ff; }
+    .tactic-card.purple { border-left-color: #8b5cf6; background: #f5f3ff; }
+    .tactic-title { font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+    .tactic-main { font-size: 16px; font-weight: 900; color: #0f172a; line-height: 1.4; }
+    .tactic-sub { font-size: 12px; font-weight: 700; color: #0369a1; margin-top: 4px; }
+    .tactic-alt {
+      font-size: 12px; font-weight: 700; color: #0f766e; background: #ccfbf1;
+      padding: 6px 9px; border-radius: 6px; margin-top: 6px; line-height: 1.45;
+    }
+    .weight-badge {
+      display: inline-block; background: #dc2626; color: #fff;
+      font-size: 24px; font-weight: 900; padding: 2px 14px; border-radius: 10px; margin: 5px 0 2px;
+    }
+    .captain-note { font-size: 11px; color: #b91c1c; font-weight: 700; margin-top: 4px; }
+
+    /* 解説アコーディオン */
+    details.explain-box {
+      background: #fff; border: 2px solid #8b5cf6; border-radius: 12px; margin-top: 12px; overflow: hidden;
+    }
+    details.explain-box summary {
+      padding: 11px 14px; font-weight: 900; font-size: 14px; color: #6d28d9; cursor: pointer;
+    }
+    .explain-body { padding: 0 14px 14px; font-size: 13px; color: #334155; line-height: 1.65; }
+    .chuni-quote { margin-top: 10px; font-weight: 900; color: #7c3aed; font-size: 13.5px; }
+
+    /* グラフ＆テーブル */
+    .chart-box {
+      background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 14px;
+      border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .section-h { font-size: 14px; font-weight: 900; color: #1e293b; margin: 0 0 8px; }
+    .forecast-table {
+      width: 100%; border-collapse: collapse; font-size: 11px;
+      background: #fff; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05); table-layout: fixed;
+    }
+    .forecast-table th { background: #1e293b; color: #fff; padding: 7px 2px; text-align: center; font-size: 10px; }
+    .forecast-table td { border-bottom: 1px solid #f1f5f9; padding: 6px 2px; text-align: center; color: #334155; vertical-align: middle; word-wrap: break-word; }
+    .fc-time { font-weight: 900; color: #0f172a; }
+    .fc-tide-stop { color: #dc2626; font-weight: 900; }
+    .fc-seat { display: inline-block; background: #fef3c7; color: #b45309; font-weight: 700; padding: 2px 4px; border-radius: 4px; font-size: 10px; }
+    .fc-score-high { color: #dc2626; font-weight: 900; font-size: 15px; }
+    .fc-score-mid { color: #d97706; font-weight: 900; font-size: 14px; }
+    .fc-score-low { color: #94a3b8; font-weight: 700; font-size: 13px; }
+    .size-label { display: inline-block; padding: 1px 4px; border-radius: 3px; font-size: 9px; margin-top: 2px; color: #fff; font-weight: 700; }
+    .size-l { background: #ef4444; } .size-m { background: #3b82f6; } .size-s { background: #10b981; }
+
+    /* 更新ボタン＆フッター */
+    .refresh-btn {
+      display: block; width: 100%; padding: 13px; margin-top: 16px;
+      background: #0f172a; color: #fff; border: none; border-radius: 12px;
+      font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer;
+    }
+    .link-btn {
+      display: block; width: 100%; background: #0284c7; color: #fff;
+      text-align: center; padding: 12px; border-radius: 10px; font-weight: 700;
+      text-decoration: none; margin-top: 8px; font-size: 13px;
+    }
+    .link-btn.sub { background: #0d9488; }
+    .footer-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-top: 16px; font-size: 11px; color: #64748b;
+    }
+    .footer-title { font-weight: 900; color: #dc2626; margin-bottom: 6px; font-size: 12px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .footer-box ul { padding-left: 16px; margin: 0; }
+    .footer-box li { margin-bottom: 4px; }
+    .copyright { text-align: center; margin-top: 10px; font-weight: 700; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="sub-badge">瀬戸内海タイラバ専用 リアルタイム解析アプリ</div>
+      <div class="brand-row">
+        <img id="logoImg" src="./logo.png" alt="魔釣ロゴ" class="brand-logo-img" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';" />
+        <div id="logoFallback" class="brand-logo-fallback" style="display:none;"><span>魔</span><span>釣</span></div>
+        <h1>魔釣 Pro</h1>
+      </div>
+      <div class="app-subtitle">瀬戸内タイラバ戦術盤</div>
+      <p class="header-meta">明石海峡 / 鳴門海峡 / 小豆島 / 瀬戸大橋 / 友ヶ島 (v43.0 冬パターン対応)</p>
+      <div class="creator-badge">制作：魔釣のヤジさん</div>
+    </header>
+
+    <!-- 設定パネル -->
+    <details class="settings-panel" open>
+      <summary>⚙️ エリア・タックル・操船設定</summary>
+      <div class="settings-body">
+        <div class="toggle-row">
+          <span class="toggle-label">🛰️ GPS測位（現在地から解析）</span>
+          <label class="switch"><input type="checkbox" id="useGps" /><span class="slider"></span></label>
+        </div>
+        <div class="gps-hint">💡 GPS測位をOFFにすると、明石・鳴門などの定点エリアを選んで観測できます。</div>
+
+        <div class="toggle-grid-2">
+          <div class="toggle-row">
+            <span class="toggle-label">🪱 トレーラー使う</span>
+            <label class="switch"><input type="checkbox" id="useTrailer" /><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span class="toggle-label">🔄 潮流反転</span>
+            <label class="switch"><input type="checkbox" id="tideRev" /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full" id="areaGroup">
+            <label for="areaSelect">📍 定点観測エリア</label>
+            <select id="areaSelect">
+              <option value="akashi">明石海峡</option>
+              <option value="naruto">鳴門海峡(北側)</option>
+              <option value="shodoshima">岡山沖 (小豆島)</option>
+              <option value="seto_ohashi">瀬戸大橋 (備讃瀬戸)</option>
+              <option value="tomogashima">友ヶ島水道</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="depthSelect">🎣 狙う水深</label>
+            <select id="depthSelect">
+              <option value="15m">15m</option>
+              <option value="30m">30m</option>
+              <option value="45m" selected>45m</option>
+              <option value="60m">60m</option>
+              <option value="80m">80m</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reelSelect">⚙️ 使用リール (ギア比)</label>
+            <select id="reelSelect">
+              <option value="HG" selected>HG (巻上長 約78cm)</option>
+              <option value="PG">PG (巻上長 約55cm)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="makerSelect">🔥 縛りメーカー</label>
+            <select id="makerSelect">
+              <option value="指定なし">指定なし</option>
+              <option value="ジャッカル (JACKALL)">ジャッカル (JACKALL)</option>
+              <option value="START">START</option>
+              <option value="海遊 (KAIYU)">海遊 (KAIYU)</option>
+              <option value="宮一釣具 (Igurei)">宮一釣具 (Igurei)</option>
+              <option value="SASALABO">SASALABO</option>
+              <option value="ヌーテック (NUHTECH)">ヌーテック (NUHTECH)</option>
+              <option value="ダイワ (DAIWA)">ダイワ (DAIWA)</option>
+              <option value="シマノ (SHIMANO)">シマノ (SHIMANO)</option>
+              <option value="ハヤブサ (Hayabusa)">ハヤブサ (Hayabusa)</option>
+              <option value="鱗道 (UROKODO)">鱗道 (UROKODO)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="boatSelect">🚤 船の流し方</label>
+            <select id="boatSelect">
+              <option value="スパンカー">スパンカー (風上立て)</option>
+              <option value="横流し">横流し (ドテラ・潮任せ)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div class="status-bar">
+      <span id="locStatus">⚓️ 定点観測モード: 明石海峡</span>
+      <span id="dataStatus">データ取得中...</span>
+    </div>
+
+    <!-- タイムトラベル -->
+    <div class="time-card">
+      <div class="time-header">
+        <span class="time-title">⏱️ タイムトラベル (時間切替)</span>
+        <span class="time-pill" id="timeLabel">現在</span>
+      </div>
+      <input type="range" id="timeSlider" min="0" max="12" value="0" step="1" />
+      <div class="time-ticks"><span>現在</span><span>+3h</span><span>+6h</span><span>+9h</span><span>+12h</span></div>
+    </div>
+
+    <!-- スコアカード -->
+    <div class="score-card">
+      <div class="score-label" id="scoreLabel">🌊 魔釣指数 (現在の海況)</div>
+      <div class="score-value"><span id="scoreVal">-</span><span style="font-size:20px;font-weight:700;"> /10</span></div>
+      <div class="score-desc" id="scoreDesc">海況データ解析中...</div>
+    </div>
+
+    <!-- 4大指標 -->
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-title">💨 局地風速</div>
+        <div class="metric-val" id="mWind">--</div>
+        <div class="metric-sub" id="mWindSub">エリア: --</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">🌊 局地潮流</div>
+        <div class="metric-val" id="mTide">--</div>
+        <div class="metric-sub" id="mTideSub">--</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">🌡️ 海水温</div>
+        <div class="metric-val" id="mSst">--</div>
+        <div class="metric-sub" id="mSstSub">--</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">🧭 風潮同調</div>
+        <div class="metric-val" id="mSyn">--</div>
+        <div class="metric-sub" id="mSynSub">--</div>
+      </div>
+    </div>
+
+    <div id="alertBanner" class="alert-banner"></div>
+
+    <!-- タブ切り替え -->
+    <div class="tab-guide">👇 ボタンをタップして画面を切り替え</div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab1">🎯 戦術 & 釣り座</button>
+      <button class="tab-btn" data-tab="tab2">📈 時合いグラフ & 12h予報</button>
+    </div>
+
+    <!-- タブ1：戦術＆釣り座 -->
+    <div id="tab1" class="tab-content active">
+      <div class="seat-grid">
+        <div class="boat-bow">
+          <div class="boat-wind" id="boatWind">💨 風:-- / 🌊 潮:--</div>
+          <div id="boatBowLabel">▲ 船首: --</div>
+        </div>
+        <div class="seat-cell" id="seat_m_left">左ミヨシ</div>
+        <div class="seat-cell" id="seat_m_right">右ミヨシ</div>
+        <div class="seat-cell" id="seat_c_left">左舷(胴)</div>
+        <div class="seat-cell" id="seat_c_right">右舷(胴)</div>
+        <div class="seat-cell" id="seat_t_left">左トモ</div>
+        <div class="seat-cell" id="seat_t_right">右トモ</div>
+        <div class="boat-stern">▼ 船尾 (トモ)</div>
+      </div>
+      <div class="seat-verdict" id="seatVerdict">★狙い目は「--」周辺！</div>
+
+      <div class="tactic-card">
+        <div class="tactic-title" id="tStyleTitle">⚓️ 45mエリア 攻略スタイル & 推奨TGウェイト</div>
+        <div class="tactic-main" id="tStyleMain">--</div>
+        <div class="weight-badge" id="tWeight">TG --g</div>
+        <div class="captain-note">※重さは船長の指示を最優先してください。</div>
+      </div>
+
+      <div class="tactic-card orange">
+        <div class="tactic-title" id="tTieTitle">🦐 当たりネクタイ & 推奨形状</div>
+        <div class="tactic-main" id="tTieColor">--</div>
+        <div class="tactic-sub" id="tTieMaker">--</div>
+      </div>
+
+      <div class="tactic-card teal">
+        <div class="tactic-title">🪱 トレーラー (ワーム) 設定</div>
+        <div class="tactic-main" id="tTrailerMain">--</div>
+        <div class="tactic-sub" id="tTrailerNote">--</div>
+        <div class="tactic-alt" id="tTrailerAlt">💡 補足：--</div>
+      </div>
+
+      <div class="tactic-card blue">
+        <div class="tactic-title" id="tSpeedTitle">⚙️ リトリーブスピード</div>
+        <div class="tactic-main" id="tSpeedMain">--</div>
+        <div class="tactic-sub" id="tSpeedDetail">--</div>
+      </div>
+
+      <div class="tactic-card purple">
+        <div class="tactic-title">🪝 推奨フックセッティング</div>
+        <div class="tactic-main" id="tHookMain" style="font-size:14px;">--</div>
+      </div>
+
+      <details class="explain-box" open>
+        <summary>💡 魔釣戦術解説 (なぜこの冬戦術か？)</summary>
+        <div class="explain-body">
+          <div id="tExplain">--</div>
+          <div class="chuni-quote" id="tChuni">--</div>
+        </div>
+      </details>
+    </div>
+
+    <!-- タブ2：時合いグラフ＆12時間予報 -->
+    <div id="tab2" class="tab-content">
+      <div class="chart-box">
+        <div class="section-h">📈 この先12時間の時合い＆潮流グラフ</div>
+        <canvas id="tideChart" height="190"></canvas>
+        <div style="font-size:10px;color:#64748b;margin-top:6px;text-align:center;">※紫：魔釣指数 (0〜10) ／ 水色：局地潮流スピード (kt)</div>
+      </div>
+
+      <div class="section-h">🔮 12時間詳細予報 (潮先付き)</div>
+      <table class="forecast-table">
+        <thead>
+          <tr>
+            <th style="width:13%;">時間</th>
+            <th style="width:20%;">風</th>
+            <th style="width:17%;">潮流</th>
+            <th style="width:15%;">潮先</th>
+            <th style="width:25%;">色/サイズ</th>
+            <th style="width:10%;">指数</th>
+          </tr>
+        </thead>
+        <tbody id="forecastBody"></tbody>
+      </table>
+    </div>
+
+    <button class="refresh-btn" id="refreshBtn">🔄 最新データに更新</button>
+
+    <a href="https://matsuri-akashi-checker-4qw73q6qju7ppzztkyagpu.streamlit.app/" target="_blank" rel="noopener" class="link-btn">🚤 釣り座(潮先) どの釣り座が釣れる？</a>
+    <a href="https://matsuri-fishing-hb5enczvjkpycgcglt6xu4.streamlit.app/" target="_blank" rel="noopener" class="link-btn sub">🎣 魔釣 瀬戸内海タイラバ予報</a>
+
+    <footer class="footer-box">
+      <div class="footer-title">⚠️ 利用規約・免責事項</div>
+      <ul>
+        <li><strong>営利利用の禁止:</strong> 本アプリは個人の趣味利用目的です。無断転載・有償配布・営利利用を禁じます。</li>
+        <li><strong>安全第一:</strong> 現場では遊漁船の船長指示、海上保安庁の安全情報を最優先してください。</li>
+        <li><strong>データ出典:</strong> Weather &amp; Marine data from Open-Meteo / 天文潮汐推算モデル</li>
+      </ul>
+      <div class="copyright">制作：魔釣のヤジさん ／ © 2026 魔釣 - Matsuri Fishing Pro</div>
+    </footer>
+  </div>
+
+<script>
+const JCG_POINTS = {
+  akashi:      { name: "明石海峡",       lat: 34.616, lon: 135.021, offsetMin: 0,   knotRatio: 1.0,  maxK: 6.0, peakLagHr: 8.5 },
+  naruto:      { name: "鳴門海峡(北側)", lat: 34.255, lon: 134.645, offsetMin: 0,   knotRatio: 1.0,  maxK: 8.0, peakLagHr: 5.5 },
+  tomogashima: { name: "友ヶ島水道",     lat: 34.283, lon: 135.003, offsetMin: 0,   knotRatio: 1.0,  maxK: 3.5, peakLagHr: 6.0 },
+  shodoshima:  { name: "小豆島(播磨灘)", lat: 34.480, lon: 134.350, offsetMin: 60,  knotRatio: 0.25, maxK: 1.5, peakLagHr: 9.5 },
+  seto_ohashi: { name: "瀬戸大橋",       lat: 34.396, lon: 133.813, offsetMin: 120, knotRatio: 0.4,  maxK: 2.5, peakLagHr: 10.5 }
+};
+
+const CHUNI_LINES = [
+  "――感じろ、極寒の海とシンクロするお前の小宇宙（コスモ）を。魔釣の奇跡は、ここから始まる。",
+  "――一撃必釣。魔釣の導きを信じ、今こそお前の小宇宙（コスモ）を爆発させろ！",
+  "――疑うな。魔釣の冬戦術に従ってデッドスローで巻けば、海底の大鯛はもう、釣れている。",
+  "――巻き上げろ！魔釣の導きとこの一巻きに、一片の悔いなし！！",
+  "――絶望する必要はありません。魔釣が弾き出したこの冬戦術の戦闘力は、53万です。",
+  "――見せて貰おうか、魔釣Proが弾き出した冬パターンの性能とやらを！",
+  "――信じて巻け。魔釣のデータと俺のリーリングは、伊達じゃない！",
+  "――そこかっ！魔釣のデータと共鳴し、ニュータイプへと覚醒したお前なら、冬の微細なショートバイトも逃しはしない。",
+  "――魔釣戦術（タクティクス）、行きまーす！システムが弾き出した最適解で、越冬ディープの『赤い彗星』を仕留めろ！",
+  "――やれやれだぜ。魔釣の戦術（スタンド）の前では、どんな冬の低活性マダイも無力に等しい。",
+  "――あきらめたらそこで納竿（ゲームセット）ですよ。魔釣の導きを信じ、最後まで等速で巻き続けなさい。",
+  "――勇者ヒンメルなら、どんな極寒の激渋でも諦めずに底から5mを丁寧に巻き続けたと思う。"
+];
+
+let state = {
+  lat: JCG_POINTS.akashi.lat,
+  lon: JCG_POINTS.akashi.lon,
+  weather: null,
+  marine: null,
+  chart: null,
+  chuniIdx: Math.floor(Math.random() * CHUNI_LINES.length)
+};
+
+function degToCardinal(d) {
+  const dirs = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+  return dirs[Math.floor(((d + 11.25) % 360) / 22.5)];
+}
+
+function getNearestPort(lat, lon) {
+  let minD = Infinity, key = "akashi";
+  for (const [k, p] of Object.entries(JCG_POINTS)) {
+    const d = Math.hypot(lat - p.lat, lon - p.lon);
+    if (d < minD) { minD = d; key = k; }
+  }
+  return { port: JCG_POINTS[key], dkm: minD * 111, key };
+}
+
+function calcHistoricalSst(dt) {
+  const mt = {1:11.5,2:9.5,3:10.5,4:13.5,5:17.5,6:21.0,7:25.0,8:27.5,9:26.0,10:22.5,11:18.5,12:14.2};
+  const m = dt.getMonth() + 1, d = dt.getDate(), h = dt.getHours();
+  const prevM = m > 1 ? m - 1 : 12, nextM = m < 12 ? m + 1 : 1;
+  const bt = d < 15
+    ? mt[prevM] + (mt[m] - mt[prevM]) * ((d + 15) / 30)
+    : mt[m] + (mt[nextM] - mt[m]) * ((d - 15) / 30);
+  return Math.round((bt + 0.25 * Math.sin(((h - 9) / 24) * 2 * Math.PI)) * 10) / 10;
+}
+
+function formatIsoHourJst(dt) {
+  const jst = new Date(dt.getTime() + (9 * 60 + dt.getTimezoneOffset()) * 60000);
+  const y = jst.getFullYear();
+  const mo = String(jst.getMonth() + 1).padStart(2, '0');
+  const da = String(jst.getDate()).padStart(2, '0');
+  const ho = String(jst.getHours()).padStart(2, '0');
+  return `${y}-${mo}-${da}T${ho}:00`;
+}
+
+function getJstDate(dt) {
+  return new Date(dt.getTime() + (9 * 60 + dt.getTimezoneOffset()) * 60000);
+}
+
+function getRealtimeSst(targetDt) {
+  if (state.marine && state.marine.hourly && state.marine.hourly.sea_surface_temperature) {
+    const times = state.marine.hourly.time;
+    const ssts = state.marine.hourly.sea_surface_temperature;
+    const tStr = formatIsoHourJst(targetDt);
+    const pStr = formatIsoHourJst(new Date(targetDt.getTime() - 24 * 3600000));
+    const idx = times.indexOf(tStr);
+    if (idx !== -1 && ssts[idx] != null) {
+      const cur = Number(ssts[idx]);
+      const pIdx = times.indexOf(pStr);
+      const prev = (pIdx !== -1 && ssts[pIdx] != null) ? Number(ssts[pIdx]) : cur;
+      return { sst: Math.round(cur * 10) / 10, diff: Math.round((cur - prev) * 10) / 10, isReal: true };
+    }
+  }
+  const cur = calcHistoricalSst(getJstDate(targetDt));
+  const prev = calcHistoricalSst(getJstDate(new Date(targetDt.getTime() - 24 * 3600000)));
+  return { sst: cur, diff: Math.round((cur - prev) * 10) / 10, isReal: false };
+}
+
+function getMoonAge(dt) {
+  // 2026年11月9日 16:02 JST 新月基準
+  const baseNm = Date.UTC(2026, 10, 9, 7, 2, 0);
+  const days = (dt.getTime() - baseNm) / 86400000;
+  return ((days % 29.530588) + 29.530588) % 29.530588;
+}
+
+function getTideData(targetDt, port, userLat, userLon) {
+  const dLon = (userLon - port.lon) * 91;
+  const dLat = (userLat - port.lat) * 111;
+  const dkm = Math.hypot(dLat, dLon);
+  const totalOffset = port.offsetMin + Math.round(dLon * 1.5);
+  const rdt = new Date(targetDt.getTime() - totalOffset * 60000);
+  const jst = getJstDate(rdt);
+  const decay = Math.max(0.2, Math.exp(-dkm / 15.0));
+  const maxK = port.maxK * decay;
+
+  const ma = getMoonAge(rdt);
+  const upPeakHr = (port.peakLagHr + (ma % 14.765) * 0.84) % 12.0;
+  const hVal = (jst.getHours() % 12) + jst.getMinutes() / 60;
+  const phase = ((hVal - upPeakHr) / 12.0) * 2 * Math.PI;
+  const wave = Math.cos(phase);
+  const isUp = wave >= 0;
+
+  const na = ma % 14.765;
+  const springFactor = (na <= 2.5 || na >= 12.5) ? 0.95 : ((na <= 5.5 || na >= 9.5) ? 0.70 : 0.45);
+  const knot = Math.abs(maxK * springFactor * wave);
+  const tf = maxK > 0 ? Math.min(knot / maxK, 1.0) : 0;
+  return { tf, isUp, knot, totalOffset, decay };
+}
+
+function calcBestSeat(wdir, tdir, wspd, rk, boatStyle) {
+  const windPush = (wdir + 180) % 360;
+  const windFactor = boatStyle === "横流し" ? 0.09 : 0.05;
+  const wKt = wspd * windFactor;
+  const tRad = tdir * Math.PI / 180, wRad = windPush * Math.PI / 180;
+  const vx = rk * Math.sin(tRad) + wKt * Math.sin(wRad);
+  const vy = rk * Math.cos(tRad) + wKt * Math.cos(wRad);
+  const drift = (Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01) ? ((Math.atan2(vx, vy) * 180 / Math.PI) + 360) % 360 : tdir;
+  const bow = boatStyle === "横流し"
+    ? (wspd >= 1.5 ? (wdir + 90) % 360 : (tdir + 270) % 360)
+    : (wspd < 1.5 ? tdir : wdir);
+  const ra = ((drift - bow) % 360 + 360) % 360;
+
+  if (ra >= 337.5 || ra < 22.5) return { name: "ミヨシ (船首)", code: "m_center", bow, short: "ミヨシ" };
+  if (ra < 67.5)  return { name: "右ミヨシ (右舷前方)", code: "m_right", bow, short: "右ミヨシ" };
+  if (ra < 112.5) return { name: "右舷 (胴の間〜右舷全体)", code: "c_right", bow, short: "右舷" };
+  if (ra < 157.5) return { name: "右トモ (右舷後方)", code: "t_right", bow, short: "右トモ" };
+  if (ra < 202.5) return { name: "トモ (船尾)", code: "t_center", bow, short: "トモ" };
+  if (ra < 247.5) return { name: "左トモ (左舷後方)", code: "t_left", bow, short: "左トモ" };
+  if (ra < 292.5) return { name: "左舷 (胴の間〜左舷全体)", code: "c_left", bow, short: "左舷" };
+  return { name: "左ミヨシ (左舷前方)", code: "m_left", bow, short: "左ミヨシ" };
+}
+
+function calcMatsuriScore(tf, syn, wspd, sst, rn, sstDiff) {
+  let sc = 3.0 + (tf >= 0.7 ? 4.0 : (tf >= 0.4 ? 2.0 : (tf < 0.2 ? -2.0 : 0)));
+  sc += syn ? 1.5 : -1.0;
+  sc += (wspd >= 2 && wspd <= 6) ? 1.0 : (wspd > 8 ? -1.0 : (wspd < 1 && !syn ? -0.5 : 0));
+  // 冬水温（12〜15℃）でも安定していれば釣りになるため緩やかに補正
+  sc += (sst >= 15 && sst <= 23) ? 1.0 : ((sst >= 12 && sst < 15) ? 0.0 : (sst < 10 ? -2.0 : -1.0));
+  if (sstDiff <= -1.0) sc -= 2.0;
+  else if (sstDiff >= 0.8) sc += 1.0;
+  if (rn > 0) sc += 0.5;
+  return Math.round(Math.max(1, Math.min(10, sc)));
+}
+
+function getScoreComment(sc) {
+  if (sc >= 9) return "🔥 超・爆釣チャンス！";
+  if (sc >= 7) return "🎣 好条件！冬の大鯛期待大";
+  if (sc >= 5) return "🐟 通常 (丁寧な底取りが鍵)";
+  if (sc >= 3) return "😓 冬の激渋 (デッドスローで粘れ)";
+  return "💀 極寒激渋警報 (修行モード)";
+}
+
+function getSizeLabel(s) {
+  if (/ATW|FAT-W|RW|強波動|ビッグ|ワイド|極厚|ハイアピール|大型|キング|ストロング|STRONG|ヘラクレス|ドンパク|カメレオン|SHA|コニーテール|エイリアン|ツイン|デュアル|バルキー|パタゴン|パデシャ|やり過ぎ/.test(s)) return { cls: "size-l", txt: "大" };
+  if (/ピンテール|極細|ショート|マイクロ|フィネス|細身|小粒|スモール|スリム|mini|微波動|Jr|ムシ|スキニー|WW|極小|Sサイズ|シングルカーリー S/.test(s)) return { cls: "size-s", txt: "小" };
+  return { cls: "size-m", txt: "中" };
+}
+
+function getReelSpeedDetail(spLabel, reelType) {
+  const isHg = reelType === "HG";
+  if (spLabel.includes("High Speed")) return isHg ? "1回転 約0.8秒 (カウンター目安: 6〜7)" : "1回転 約0.6秒 (カウンター目安: 6〜7)";
+  if (spLabel.includes("Dead Slow"))  return isHg ? "1回転 約2.0〜2.5秒 (カウンター目安: 2〜3)" : "1回転 約1.5秒 (カウンター目安: 2〜3)";
+  if (spLabel.includes("Medium Slow"))return isHg ? "1回転 約1.5〜1.8秒 (カウンター目安: 3〜4)" : "1回転 約1.1〜1.3秒 (カウンター目安: 3〜4)";
+  return isHg ? "1回転 約1.1〜1.2秒 (カウンター目安: 4〜5)" : "1回転 約0.8〜0.9秒 (カウンター目安: 4〜5)";
+}
+
+function getRecommendedTrailer(sit, isWinter, useTrailer) {
+  if (!useTrailer) {
+    if (sit === "cold_drop" || sit === "weak_tide") {
+      return {
+        name: "なし（ネクタイ単体モード）",
+        note: "冬の極細シルエット＋デッドスローで底から3m以内をネチネチ攻略してください。",
+        alt: "トレーラーを使う場合は、エコギア『熟成アクア シラス2インチ』を足すと冬の浅いバイトが劇的に深くなります。"
+      };
+    }
+    if (sit === "muddy" || sit === "deep") {
+      return {
+        name: "なし（ネクタイ単体モード）",
+        note: "越冬ディープ・濁り潮でも存在感を出す明滅・強波動単体セッティングに自動調整済みです。",
+        alt: "トレーラーを使う場合は、マルキュー『ハイブリッドクロス』を足すと深場からの寄せに効果的です。"
+      };
+    }
+    return {
+      name: "なし（ネクタイ単体モード）",
+      note: "冬の海苔パターン・低水温向けに、ネクタイ単体で見切られにくい細身セッティングです。",
+      alt: "アタリがあるのに乗らない時は、設定パネルで「トレーラー使う」をONにしてワーム併用を試してください。"
+    };
+  } else {
+    if (sit === "cold_drop" || sit === "weak_tide") {
+      return {
+        name: "エコギア『熟成アクア タイラバアクア / シラス2インチ』",
+        note: "厳寒期の低活性・潮止まり。味と匂いで冬のショートバイトを離させない！",
+        alt: "ワームのボリュームを活かすため、上部のネクタイは極細ストレート・極小系に連動調整済みです。"
+      };
+    }
+    if (sit === "muddy" || sit === "deep") {
+      return {
+        name: "マルキュー『ハイブリッドクロス』",
+        note: "波動＋集魚成分で冬の越冬ディープ・底荒れからマダイを寄せる切り札。",
+        alt: "ワームとのバランスを取るため、上部のネクタイは干渉しにくい形状に連動調整済みです。"
+      };
+    }
+    return {
+      name: "エコギア『熟成アクア シラス2インチ』",
+      note: "冬の定番トレーラー。低水温期のついばむようなアタリをフッキングまで持ち込みます！",
+      alt: "ワーム併用前提で、上部のネクタイは海苔・極細フィネス系に連動調整済みです。"
+    };
+  }
+}
+
+function calcStrategy(ws, wd, tf, ir, sst, cld, rn, dm, srIso, ssIso, targetDt, ak, pRn24, pWnd24, pRn48, pWnd48, sstDiff, makerLock, boatStyle, reelType, useTrailer) {
+  const td = (ak === "naruto" || ak === "tomogashima") ? (ir ? 0 : 180) : (ir ? 280 : 100);
+  const windPush = (wd + 180) % 360;
+  const diffAng = Math.abs(windPush - td);
+  const syn = Math.min(diffAng, 360 - diffAng) < 90;
+
+  const doteraBonus = (boatStyle === "横流し" && ws >= 3.5) ? 0.2 : 0.0;
+  const mlt = 1.1 + (tf > 0.7 ? 0.5 : (tf > 0.3 ? 0.2 : 0)) + (syn ? 0.3 : 0) + (ws > 7 ? 0.2 : 0) + doteraBonus;
+  const depthBase = { "15m": 15, "30m": 30, "45m": 45, "60m": 50, "80m": 65 }[dm];
+  const weights = [30, 45, 60, 80, 100, 120, 150, 200, 250];
+  const targetW = depthBase * Math.max(0.8, mlt);
+  const tw = weights.reduce((a, b) => Math.abs(b - targetW) < Math.abs(a - targetW) ? b : a);
+
+  const jst = getJstDate(targetDt);
+  const month = jst.getMonth() + 1;
+  const isWinter = [12, 1, 2].includes(month) || sst <= 16.0;
+  const seasonStr = "冬本番・海苔＆越冬ディープ";
+
+  let imz = false, inig = false;
+  if (srIso && ssIso) {
+    const sr = new Date(srIso + "+09:00").getTime();
+    const ss = new Date(ssIso + "+09:00").getTime();
+    const cur = targetDt.getTime();
+    imz = (cur >= sr - 3600000 && cur <= sr + 5400000) || (cur >= ss - 3600000 && cur <= ss + 3600000);
+    inig = cur < sr - 1800000 || cur > ss + 1800000;
+  }
+
+  let sit = "normal";
+  if (inig) sit = "night";
+  else if (imz) sit = "morning";
+  else if (sstDiff <= -0.8 || sst <= 11.5) sit = "cold_drop";
+  else if (rn >= 0.5 || pRn24 >= 15.0) sit = "muddy";
+  else if (pWnd24 >= 10.0) sit = "rough";
+  else if (pRn48 >= 15.0 || pWnd48 >= 10.0) sit = "recovering";
+  else if (tf >= 0.7) sit = "fast_tide";
+  else if (tf < 0.3) sit = "weak_tide";
+  else if (dm === "60m" || dm === "80m") sit = "deep";
+  else if (dm === "15m") sit = "shallow";
+  else if (cld >= 80) sit = "cloudy";
+
+  let col, ts, mr;
+  // 冬パターン（海苔・越冬ディープ・低水温フィネス）完全対応
+  if (sit === "night") {
+    [col, ts, mr] = useTrailer
+      ? ["ブラックゼブラ [冬夜間・ワーム併用]", "極細ストレート / ショート", "推奨: START『ショートカーリー』 / ダイワ『中井チューン ストレートスリム』"]
+      : ["ブラックゼブラ / あわび粉ブラック [冬夜間・単体]", "ショートカーリー / 極細微波動", "推奨: START『ショートカーリー』 / 海遊『WGショートカーリー』"];
+  } else if (sit === "morning") {
+    [col, ts, mr] = useTrailer
+      ? ["海藻グリーン / ブラック [冬朝マズメ・ワーム併用]", "極細フィネス / ストレート", "推奨: ヌーテック『ムシカーリー』 / ハヤブサ『VSカーリー』"]
+      : ["リバーシブルオレクロ / 海藻グリーン [冬朝マズメ・海苔＆明滅]", "極細ツイン / 中細シングル", "推奨: ジャッカル『ファインフィネス』 / START『マジカーリー Jr.』"];
+  } else if (sit === "cold_drop") {
+    [col, ts, mr] = useTrailer
+      ? ["ブラック / 海藻グリーン [厳寒・ワーム主役]", "極細ストレート / 極小微波動", "推奨: ヌーテック『ムシカーリー』 / ダイワ『中井チューン ストレートスリム』"]
+      : ["リバーシブルクロキン / ブラック [厳寒・単体極細]", "極細ツイン・フィネスカーリー", "推奨: ジャッカル『ファインフィネス』 / ヌーテック『NUカーリーmini』"];
+  } else if (sit === "muddy") {
+    [col, ts, mr] = useTrailer
+      ? ["レッド / コーラ [冬濁り・ワーム併用]", "中細〜ショートカーリー", "推奨: START『マジカーリー Jr.』 / 鱗道『AT』"]
+      : ["レッド / ゴールドラメタイガー [冬濁り・単体強波動]", "極厚・強波動ワイド", "推奨: ヌーテック『ドンパク』 / 鱗道『FAT-W Mサイズ』"];
+  } else if (sit === "rough") {
+    [col, ts, mr] = useTrailer
+      ? ["コーラ / マスターオレンジ [冬季節風・ワーム併用]", "中細シングルカーリー", "推奨: ジャッカル『マスターカーリー ミディアム』 / START『ステップカーリー』"]
+      : ["オレンジエッジブラック / 激アツオレンジ [冬季節風・底荒れ]", "0.9mm極厚ビッグ / 変則乱水流", "推奨: ジャッカル『マスターカーリー STRONG』 / 海遊『エイリアンカーリー』"];
+  } else if (sit === "recovering") {
+    [col, ts, mr] = ["コーラ / チャート [冬笹濁り・回復期]", "艶めかしモンスター / 万能シングル", "推奨: START『ニョロゴン S』 / 鱗道『AT』"];
+  } else if (sit === "fast_tide") {
+    [col, ts, mr] = ["リバーシブルクロキン / コーラ [冬激流・トラブルレス]", "極細ツイン・ピンテール", "推奨: ジャッカル『ファインフィネス』 / SASALABO『トラッド・ピンテール』"];
+  } else if (sit === "weak_tide") {
+    [col, ts, mr] = useTrailer
+      ? ["グリーン / ブラック [冬潮止まり・海苔＆ワーム]", "極細微波動・ストレート", "推奨: ヌーテック『ムシカーリー』 / ダイワ『中井チューン ストレートスリム』"]
+      : ["海藻グリーン / ブラック [冬潮止まり・単体極小]", "極細微波動 / 餌感覚ミニ", "推奨: ヌーテック『ムシカーリー』 / ヌーテック『NUカーリーmini』"];
+  } else if (sit === "deep") {
+    [col, ts, mr] = useTrailer
+      ? ["リバーシブルオレクロ / ブラック [越冬ディープ・ワーム併用]", "極細〜中細カーリー", "推奨: ジャッカル『ファインフィネス』 / 鱗道『AT』"]
+      : ["リバーシブルオレクロ / ナイトローズ [越冬ディープ・単体明滅]", "極細ツイン / 強波動ワイド", "推奨: ジャッカル『ファインフィネス』 / ジャッカル『マスターカーリー STRONG』"];
+  } else if (sit === "shallow") {
+    [col, ts, mr] = ["グリーン / ブラック [冬シャロー・海苔パターン]", "極細微波動 / コンパクトカーリー", "推奨: ヌーテック『ムシカーリー』 / ヌーテック『ポケパク』"];
+  } else if (sit === "cloudy") {
+    [col, ts, mr] = ["ブラックゼブラ / リバーシブルクロキン [冬曇天・シルエット]", "極細ツイン / ショートカーリー", "推奨: ジャッカル『ファインフィネス』 / START『ショートカーリー』"];
+  } else {
+    [col, ts, mr] = useTrailer
+      ? [`海藻グリーン / ブラック [${seasonStr}・ワーム併用]`, "極細微波動・海苔対応", "推奨: ヌーテック『ムシカーリー』 / ハヤブサ『VSカーリー』"]
+      : [`ブラック / 海藻グリーン・リバーシブルクロキン [${seasonStr}・単体]`, "極細ツイン・海苔＆ボトム対応", "推奨: ジャッカル『ファインフィネス』 / ヌーテック『ムシカーリー』"];
+  }
+
+  // 鳴門海峡の冬ディープ特効（SASALABO）
+  if (ak === "naruto" && ["morning","normal","shallow","deep"].includes(sit) && (makerLock === "指定なし" || makerLock === "SASALABO")) {
+    if (dm === "60m" || dm === "80m") {
+      [col, ts, mr] = ["ナイトローズ / デュアルナイトローズ [鳴門冬ディープ特効]", "極薄スモール・シングルカーリー", "推奨: SASALABO『シングルコブラカーリー Jr.』"];
+    } else {
+      [col, ts, mr] = ["赤影 / シークレットブラック [鳴門冬ミドル特効]", "極薄スモール・シングルカーリー", "推奨: SASALABO『シングルコブラカーリー Jr.』"];
+    }
+  }
+
+  if ((ak === "shodoshima" || ak === "seto_ohashi") && sit === "shallow" && makerLock === "指定なし") {
+    [col, ts, mr] = ["コーラ / レッドウロコ [岡山冬シャロー特効]", "細身スリムカーリー", "推奨: 宮一釣具『桜一 スリムカーリー』"];
+  }
+
+  if (makerLock !== "指定なし") {
+    const mData = {
+      "ジャッカル (JACKALL)": {
+        night:["ストレート","ビンビン ストレート","リバーシブルオレクロ"],
+        morning:["極細ツイン・トラブルレス","ビンビン玉 ファインフィネス","リバーシブルクロキン"],
+        cold_drop:["極細ツイン・トラブルレス","ビンビン玉 ファインフィネス","リバーシブルクロキン"],
+        muddy:["0.9mm極厚ビッグカーリー","マスターカーリー STRONG","オレンジエッジブラック"],
+        rough:["肉厚強波動カーリー","マスターカーリー タフ","マスターオレンジ"],
+        recovering:["中細万能カーリー","マスターカーリー ミディアム","リバーシブルオレクロ"],
+        fast_tide:["極細ツイン・トラブルレス","ビンビン玉 ファインフィネス","リバーシブルクロキン"],
+        weak_tide:["極細ツイン・トラブルレス","ビンビン玉 ファインフィネス","リバーシブルクロキン"],
+        deep:["極細ツイン・トラブルレス","ビンビン玉 ファインフィネス","リバーシブルクロキン"],
+        shallow:["極細ツイン・トラブルレス","ビンビン玉 ファインフィネス","リバーシブルクロキン"],
+        cloudy:["中細万能カーリー","マスターカーリー ミディアム","リバーシブルオレクロ"],
+        normal:["極細ツイン・トラブルレス","ビンビン玉 ファインフィネス","リバーシブルクロキン"]
+      },
+      "START": {
+        night:["ド定番ショートカーリー","ショートカーリー","ブラックゼブラ"],
+        morning:["極小フィネスカーリー","マジカーリー Jr.","魔界ゼブラ / ブラックゼブラ"],
+        cold_drop:["極小フィネスカーリー","マジカーリー Jr.","ブラックゼブラ / リバーシブル"],
+        muddy:["強水押しモンスターカーリー","パタゴン","ソリッドレッド"],
+        rough:["強水押しモンスターカーリー","パタゴン","オレンジゼブラ"],
+        recovering:["艶めかしモンスターカーリー","ニョロゴン S","チャート / コーラ"],
+        fast_tide:["ド定番ショートカーリー","ショートカーリー","ブラックゼブラ"],
+        weak_tide:["極小フィネスカーリー","マジカーリー Jr.","魔界ゼブラ / 網エビ"],
+        deep:["極小フィネスカーリー","マジカーリー Jr.","魔界ゼブラ / レッドゼブラ"],
+        shallow:["ド定番ショートカーリー","ショートカーリー","ブラックゼブラ"],
+        cloudy:["多段ステップカーリー","ステップカーリー","ケイムラ系"],
+        normal:["極小フィネスカーリー","マジカーリー Jr.","魔界ゼブラ / ブラックゼブラ"]
+      },
+      "海遊 (KAIYU)": {
+        night:["万能ショートカーリー","WGショートカーリー","あわび粉ブラック"],
+        morning:["万能ショートカーリー","WGショートカーリー","あわび粉ブラック"],
+        cold_drop:["万能ショートカーリー","WGショートカーリー","あわび粉スモーク"],
+        muddy:["強波動・変則乱水流カーリー","エイリアンカーリー","レッドゼブラ"],
+        rough:["強波動・変則乱水流カーリー","エイリアンカーリー","激アツオレンジ"],
+        recovering:["万能シングルカーリー","サウザー","サウザーオレンジ"],
+        fast_tide:["万能シングルカーリー","サウザー","あわび粉ブラック"],
+        weak_tide:["万能ショートカーリー","WGショートカーリー","あわび粉スモーク"],
+        deep:["万能ショートカーリー","WGショートカーリー","あわび粉ブラック"],
+        shallow:["万能ショートカーリー","WGショートカーリー","あわび粉ブラック"],
+        cloudy:["万能シングルカーリー","サウザー","あわび粉ブラック"],
+        normal:["万能ショートカーリー","WGショートカーリー","あわび粉ブラック"]
+      },
+      "宮一釣具 (Igurei)": {
+        night:["細身ストレート","桜一 ストレート","ブラック"],
+        morning:["細身スリムカーリー","桜一 スリムカーリー","コーラ"],
+        cold_drop:["細身スリムカーリー","桜一 スリムカーリー","コーラ"],
+        muddy:["強波動シングルカーリー (SHA)","桜一 Curly SHA","レッドウロコ"],
+        rough:["強波動シングルカーリー (SHA)","桜一 Curly SHA","オレンジウロコ"],
+        recovering:["細身スリムカーリー","桜一 スリムカーリー","コーラ"],
+        fast_tide:["細身ストレート","桜一 ストレート","コーラ"],
+        weak_tide:["細身スリムカーリー","桜一 スリムカーリー","コーラ"],
+        deep:["細身スリムカーリー","桜一 スリムカーリー","ブラック / コーラ"],
+        shallow:["細身スリムカーリー","桜一 スリムカーリー","コーラ"],
+        cloudy:["細身ストレート","桜一 ストレート","ブラック"],
+        normal:["細身スリムカーリー","桜一 スリムカーリー","コーラ"]
+      },
+      "SASALABO": {
+        night:["極薄スモール・シングルカーリー","シングルコブラカーリー Jr.","ナイトローズ"],
+        morning:["極薄スモール・シングルカーリー","シングルコブラカーリー Jr.","デュアルナイトローズ"],
+        cold_drop:["極薄スモール・シングルカーリー","シングルコブラカーリー Jr.","シークレットブラック"],
+        muddy:["大型・強波動シングルカーリー","キングコブラ","レッド金ドット"],
+        rough:["強水押し・シングルカーリー","コニーテール","オレンジ金ドット"],
+        recovering:["万能シングルカーリー","シングルコブラカーリー","チャート"],
+        fast_tide:["極細ピンテールストレート","トラッド・ピンテール","コーラ"],
+        weak_tide:["極薄スモール・シングルカーリー","シングルコブラカーリー Jr.","シークレットブラック"],
+        deep:["極薄スモール・シングルカーリー","シングルコブラカーリー Jr.","ナイトローズ"],
+        shallow:["極薄スモール・シングルカーリー","シングルコブラカーリー Jr.","赤影"],
+        cloudy:["万能シングルカーリー","シングルコブラカーリー","デュアルナイトローズ"],
+        normal:["極薄スモール・シングルカーリー","シングルコブラカーリー Jr.","ナイトローズ"]
+      },
+      "ヌーテック (NUHTECH)": {
+        night:["極細微波動カーリー","ムシカーリー","ブラック"],
+        morning:["極細微波動カーリー","ムシカーリー","グリーン"],
+        cold_drop:["餌感覚・極小カーリー","NUカーリーmini","グリーン"],
+        muddy:["1.0mm極厚・超強波動ワイド","ドンパク","レッド"],
+        rough:["1.0mm極厚シングルカーリー","NUカーリー","オレンジ"],
+        recovering:["極小コンパクト・強波動カーリー","ポケパク","グリーン"],
+        fast_tide:["1.0mm極厚スリムカーリー","スリムカーリー","グリーン"],
+        weak_tide:["餌感覚・極小カーリー","NUカーリーmini","グリーン"],
+        deep:["極細微波動カーリー","ムシカーリー","ブラック / グリーン"],
+        shallow:["極細微波動カーリー","ムシカーリー","グリーン"],
+        cloudy:["極細微波動カーリー","ムシカーリー","ブラック"],
+        normal:["極細微波動カーリー","ムシカーリー","グリーン"]
+      },
+      "ダイワ (DAIWA)": {
+        night:["極細ストレート","紅牙 中井チューン ストレートスリム","ブラックゴールド"],
+        morning:["極細ストレート","紅牙 中井チューン ストレートスリム","マジックグリーン"],
+        cold_drop:["極細ストレート","紅牙 中井チューン ストレートスリム","マジックグリーン"],
+        muddy:["3D突起スーパーロングカーリー","紅牙 3D やり過ぎカーリー","ゼブラレッド"],
+        rough:["極厚強波動カーリー","紅牙 パデシャ極厚 L","グリーンラメ"],
+        recovering:["極細ストレート","紅牙 中井チューン ストレートスリム","ブラックゴールド"],
+        fast_tide:["極細ストレート","紅牙 中井チューン ストレートスリム","マジックグリーン"],
+        weak_tide:["極細ストレート","紅牙 中井チューン ストレートスリム","マジックグリーン"],
+        deep:["ドテラ特化ツインカーリー","紅牙 ツインカーリーR","ゼブラレッド"],
+        shallow:["極細ストレート","紅牙 中井チューン ストレートスリム","マジックグリーン"],
+        cloudy:["極細ストレート","紅牙 中井チューン ストレートスリム","ブラックゴールド"],
+        normal:["極細ストレート","紅牙 中井チューン ストレートスリム","マジックグリーン"]
+      },
+      "シマノ (SHIMANO)": {
+        night:["ストレート","炎月 バクバクネクタイ ストレート","ラメコーラ"],
+        morning:["コンパクト・シングルカーリー","炎月 シングルカーリー S","レッドゼブラ"],
+        cold_drop:["ワーム素材・低速カーリー","炎月 集魚ネクタイ イカタコカーリー","グリパン / クリア系"],
+        muddy:["強波動ワイドカーリー","炎月 バクバクネクタイ ビビッドカーリー","レッドゴールド"],
+        rough:["狂鱗ホロ・瀬戸内ツイン","炎月 キョウリンネクタイ 内海ツイン","オレンジゴールド"],
+        recovering:["コンパクト・シングルカーリー","炎月 シングルカーリー S","レッドゼブラ"],
+        fast_tide:["コンパクト・シングルカーリー","炎月 シングルカーリー S","レッドゼブラ"],
+        weak_tide:["ワーム素材・低速カーリー","炎月 集魚ネクタイ イカタコカーリー","グリパン / クリア系"],
+        deep:["コンパクト・シングルカーリー","炎月 シングルカーリー S","レッドゼブラ"],
+        shallow:["コンパクト・シングルカーリー","炎月 シングルカーリー S","キョウリンオレンジ"],
+        cloudy:["ストレート","炎月 バクバクネクタイ ストレート","ラメコーラ"],
+        normal:["コンパクト・シングルカーリー","炎月 シングルカーリー S","レッドゼブラ"]
+      },
+      "ハヤブサ (Hayabusa)": {
+        night:["ナイト攻略・ファットダブル","フリースライド バルキーカーリーダブル","ナイト攻略カラー / ブラック"],
+        morning:["変則細身カーリー","フリースライド VSカーリー","海藻グリーン"],
+        cold_drop:["変則細身カーリー","フリースライド VSカーリー","海藻グリーン"],
+        muddy:["強波動ファットダブル","フリースライド バルキーカーリーダブル","レッドゴールド"],
+        rough:["強波動ファットダブル","フリースライド バルキーカーリーダブル","トリプルチャート"],
+        recovering:["変則細身カーリー","フリースライド VSカーリー","海藻グリーン"],
+        fast_tide:["変則細身カーリー","フリースライド VSカーリー","海藻グリーン"],
+        weak_tide:["変則細身カーリー","フリースライド VSカーリー","海藻グリーン"],
+        deep:["ディープ攻略・ファットダブル","フリースライド バルキーカーリーダブル","ディープ攻略カラー"],
+        shallow:["変則細身カーリー","フリースライド VSカーリー","海藻グリーン"],
+        cloudy:["変則細身カーリー","フリースライド VSカーリー","海藻グリーン"],
+        normal:["変則細身カーリー","フリースライド VSカーリー","海藻グリーン"]
+      },
+      "鱗道 (UROKODO)": {
+        night:["オールマイティ・シングルカーリー","AT","ブラックタイガー"],
+        morning:["オールマイティ・シングルカーリー","AT","ブラックタイガー"],
+        cold_drop:["フィネス・ショートダブルカーリー","WW Sサイズ","無地"],
+        muddy:["最大波動・ファットダブルカーリー","FAT-W Mサイズ","ゴールドラメタイガー"],
+        rough:["最大波動・ファットダブルカーリー","FAT-W Mサイズ","レッドラメタイガー"],
+        recovering:["オールマイティ・シングルカーリー","AT","ブラックタイガー"],
+        fast_tide:["オールマイティ・シングルカーリー","AT","ブラックタイガー"],
+        weak_tide:["フィネス・ショートダブルカーリー","WW Sサイズ","ブライトオレンジ"],
+        deep:["オールマイティ・シングルカーリー","AT","ブラックタイガー"],
+        shallow:["フィネス・ショートダブルカーリー","WW Sサイズ","ブラックタイガー"],
+        cloudy:["オールマイティ・シングルカーリー","AT","バイオレットラメタイガー"],
+        normal:["オールマイティ・シングルカーリー","AT","ブラックタイガー"]
+      }
+    };
+    const isNarutoSpecial = (ak === "naruto" && ["morning","normal","shallow","deep"].includes(sit) && makerLock === "SASALABO");
+    if (!isNarutoSpecial) {
+      const ov = mData[makerLock][sit] || mData[makerLock].normal;
+      ts = ov[0];
+      mr = `【手持ち指定】${ov[1]}`;
+      col = `${ov[2]} [${useTrailer ? "ワーム併用" : "単体"}・冬${sit === "normal" ? "海苔" : sit}対策]`;
+    }
+  }
+
+  // 冬パターンのリトリーブ速度＆攻略スタイル
+  let sp = (syn && ws > 3.5) ? "Medium Slow (ややスロー・等速)" : (tf < 0.45 ? "Dead Slow (極寒デッドスロー)" : "Medium Slow (冬の基本スロー)");
+  if (sit === "fast_tide") sp = "Medium Slow (少し遅め・姿勢維持)";
+  if (sit === "cold_drop") sp = "Dead Slow (超デッドスロー・底這わせ)";
+
+  let tac;
+  if (boatStyle === "横流し") {
+    if (dm === "60m" || dm === "80m") tac = "越冬ディープドテラ (底取り重視・底から5mを2〜3回で即回収)";
+    else tac = "冬の横流しスロー引き (ライン角度を活かし底から5〜8mを丁寧に)";
+  } else {
+    if (sit === "cold_drop" || sit === "weak_tide") tac = "厳寒ボトム徹底攻略 (底から3〜5m以内をネチネチ)";
+    else if (dm === "60m" || dm === "80m") tac = "越冬ディープ・ボトム集中 (底から5〜8mを丁寧な等速巻き)";
+    else tac = "冬・海苔＆底ベタ攻略 (着底即巻き・底から5m前後を集中)";
+  }
+
+  const hk = (dm === "60m" || dm === "80m")
+    ? "小針 (S) / 細軸・段差掛けセッティング<br><span style='font-size:11px;color:#0277bd;'>※冬の越冬ディープは吸い込みが弱いため、極細軸の貫通力最優先！</span>"
+    : "小〜中針 (S-M) / 細軸・ショートバイト対策セッティング<br><span style='font-size:11px;color:#0277bd;'>※低水温期のついばむアタリを絡め取る細軸＆3本鈎が有効！</span>";
+
+  const narutoNote = ak === "naruto" ? " ※冬の鳴門は深場に良型が落ちるため、60m以深のボトム付近を丁寧に探るのが鍵です。" : "";
+  const expMap = {
+    night: "冬のローライト・夜間。水中でシルエットが最も際立つブラック系と、低速でも動くショート・極細カーリーで静かにアプローチします。",
+    morning: `冬の朝マズメは水温が最も低く、マダイが底ベタになりやすい時間帯。海苔パターンの黒・海藻グリーンや明滅カラーで底から5m以内を丁寧に巻いてください。${narutoNote}`,
+    cold_drop: "急な冷え込みや低水温（11℃台以下）でマダイがボトムに張り付いています。シルエットを最小限に落とした極細フィネス（ファインフィネス・ムシカーリー等）を超デッドスローで底這わせしてください。",
+    muddy: "冬雨や底荒れによる濁り潮。視界が効かないため、厚手ワイド（ドンパク・FAT-W等）の水押しと、黒・赤・ゴールド系の強コントラストで側線にアピールします。",
+    rough: "冬型の北西強風による底荒れ。船の上下動でネクタイが暴れると見切られるため、着底を確実に取って一定の等速巻きを維持することが釣果の分かれ目です。",
+    recovering: "時化後の回復期。底荒れが落ち着き始め、ボトム付近の甲殻類や海苔を意識したマダイが口を使い出すチャンスタイムです。",
+    fast_tide: "冬の大潮・激流タイミング。強い水圧でネクタイが回転しないよう、トラブルレスのファインフィネスやトラッド・ピンテールを選び、少し遅めに巻いて姿勢を安定させてください。",
+    weak_tide: "冬の潮止まりによる極度の低活性。強波動は逆効果のため、海苔・極小シラスを意識したムシカーリーやNUカーリーminiで「置く」ようにデッドスロー巻きします。",
+    deep: `冬本番の越冬ディープエリア。光量が届きにくい深場のボトムで明滅効果を発揮するリバーシブル系やナイトローズを使い、底から5〜8mを丁寧に探ってください。${narutoNote}`,
+    shallow: `冬のシャローは海苔棚周りや海藻帯の「海苔パターン」が炸裂するエリア。海藻グリーン・ブラックの極細ネクタイをスローに引くのが王道です。${narutoNote}`,
+    cloudy: "冬の曇天・ローライト。水中でくっきりシルエットが出るブラックゼブラやリバーシブルクロキンが抜群に効きます。",
+    normal: `冬本番（海苔パターン＆越冬ディープ期）の王道シチュエーションです。水温低下でマダイの追いが鈍くなっているため、ブラック・海藻グリーン・コーラなどの細身シルエットを、底から5〜8mに絞ってややスローに一定速で巻き続けるのが鉄則です。${narutoNote}`
+  };
+
+  const tr = getRecommendedTrailer(sit, isWinter, useTrailer);
+  const spDetail = getReelSpeedDetail(sp, reelType);
+
+  return {
+    tw, col, ts, mr, sp, spDetail, tac, syn, td, hk, tr,
+    exp: expMap[sit] || expMap.normal,
+    chuni: CHUNI_LINES[state.chuniIdx]
+  };
+}
+
+async function fetchData() {
+  document.getElementById("dataStatus").textContent = "⏳ 気象・海水温を取得中...";
+  const lat = state.lat.toFixed(3), lon = state.lon.toFixed(3);
+  const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=wind_speed_10m,wind_direction_10m,weather_code,rain,cloud_cover&daily=sunrise,sunset&timezone=Asia/Tokyo&past_days=2&forecast_days=2&wind_speed_unit=ms`;
+  const mUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_surface_temperature&timezone=Asia/Tokyo&past_days=2&forecast_days=2`;
+
+  try {
+    const [wRes, mRes] = await Promise.allSettled([fetch(wUrl), fetch(mUrl)]);
+    if (wRes.status === "fulfilled" && wRes.value.ok) state.weather = await wRes.value.json();
+    if (mRes.status === "fulfilled" && mRes.value.ok) state.marine = await mRes.value.json();
+    document.getElementById("dataStatus").textContent = "✅ 最新データ取得完了";
+  } catch (e) {
+    document.getElementById("dataStatus").textContent = "⚠️ 統計モデルで解析中";
+  }
+  renderAll();
+}
+
+function getHourIdx(targetDt) {
+  if (!state.weather || !state.weather.hourly || !state.weather.hourly.time) return -1;
+  return state.weather.hourly.time.indexOf(formatIsoHourJst(targetDt));
+}
+
+function getWeatherAt(targetDt) {
+  const idx = getHourIdx(targetDt);
+  let ws = 3.5, wd = 315, rn = 0.0, cld = 40, wc = 0;
+  let pRn24 = 0, pWnd24 = 0, pRn48 = 0, pWnd48 = 0;
+  if (idx !== -1 && state.weather && state.weather.hourly) {
+    const h = state.weather.hourly;
+    ws = h.wind_speed_10m[idx] ?? 3.5;
+    wd = h.wind_direction_10m[idx] ?? 315;
+    rn = h.rain[idx] ?? 0.0;
+    cld = h.cloud_cover[idx] ?? 40;
+    wc = h.weather_code[idx] ?? 0;
+    const s24 = Math.max(0, idx - 24), s48 = Math.max(0, idx - 48);
+    for (let i = s24; i < idx; i++) {
+      pRn24 += (h.rain[i] ?? 0);
+      pWnd24 = Math.max(pWnd24, h.wind_speed_10m[i] ?? 0);
+    }
+    for (let i = s48; i < s24; i++) {
+      pRn48 += (h.rain[i] ?? 0);
+      pWnd48 = Math.max(pWnd48, h.wind_speed_10m[i] ?? 0);
+    }
+  }
+  let sr = null, ss = null;
+  if (state.weather && state.weather.daily && state.weather.daily.time) {
+    const dStr = formatIsoHourJst(targetDt).slice(0, 10);
+    const dIdx = state.weather.daily.time.indexOf(dStr);
+    if (dIdx !== -1) {
+      sr = state.weather.daily.sunrise[dIdx];
+      ss = state.weather.daily.sunset[dIdx];
+    }
+  }
+  return { ws, wd, rn, cld, wc, pRn24, pWnd24, pRn48, pWnd48, sr, ss };
+}
+
+function renderAll() {
+  const now = new Date();
+  const offset = parseInt(document.getElementById("timeSlider").value, 10);
+  const targetDt = new Date(now.getTime() + offset * 3600000);
+  const jstTarget = getJstDate(targetDt);
+
+  const depth = document.getElementById("depthSelect").value;
+  const reel = document.getElementById("reelSelect").value;
+  const maker = document.getElementById("makerSelect").value;
+  const boat = document.getElementById("boatSelect").value;
+  const useTrailer = document.getElementById("useTrailer").checked;
+  const tideRev = document.getElementById("tideRev").checked;
+
+  const { port, key: pk } = getNearestPort(state.lat, state.lon);
+  const w = getWeatherAt(targetDt);
+  const sstObj = getRealtimeSst(targetDt);
+  const tide = getTideData(targetDt, port, state.lat, state.lon);
+  const ir = tideRev ? !tide.isUp : tide.isUp;
+
+  const strat = calcStrategy(w.ws, w.wd, tide.tf, ir, sstObj.sst, w.cld, w.rn, depth, w.sr, w.ss, targetDt, pk, w.pRn24, w.pWnd24, w.pRn48, w.pWnd48, sstObj.diff, maker, boat, reel, useTrailer);
+  const ms = calcMatsuriScore(tide.tf, strat.syn, w.ws, sstObj.sst, w.rn, sstObj.diff);
+  const seat = calcBestSeat(w.wd, strat.td, w.ws, tide.knot, boat);
+
+  const wcd = degToCardinal(w.wd);
+  const bowCd = degToCardinal(seat.bow);
+  const tideLabel = (pk === "naruto" || pk === "tomogashima") ? (ir ? "北流(上り)" : "南流(下り)") : (ir ? "西流(上り)" : "東流(下り)");
+
+  // タイムトラベル＆スコア
+  const timeTxt = offset === 0 ? "現在" : `+${offset}h (${jstTarget.getHours()}:00)`;
+  document.getElementById("timeLabel").textContent = timeTxt;
+  document.getElementById("scoreLabel").textContent = `🌊 魔釣指数 (${offset === 0 ? "現在の海況" : `${offset}時間後 ${jstTarget.getHours()}:00`})`;
+  document.getElementById("scoreVal").textContent = ms;
+  document.getElementById("scoreDesc").textContent = getScoreComment(ms);
+
+  // 4大指標
+  document.getElementById("mWind").textContent = `${wcd} ${w.ws.toFixed(1)}m`;
+  document.getElementById("mWindSub").textContent = `エリア: ${port.name}`;
+  document.getElementById("mTide").textContent = `${tide.knot.toFixed(1)} kt`;
+  document.getElementById("mTideSub").textContent = `${tideLabel} (天文推算)`;
+  document.getElementById("mSst").textContent = `${sstObj.sst.toFixed(1)} ℃`;
+  const sstSubEl = document.getElementById("mSstSub");
+  sstSubEl.textContent = sstObj.isReal ? `${sstObj.diff >= 0 ? "+" : ""}${sstObj.diff.toFixed(1)}℃ (実測前日比)` : "⚓️ 冬季統計値";
+  sstSubEl.className = sstObj.diff <= -0.8 ? "metric-sub-warn" : "metric-sub";
+
+  document.getElementById("mSyn").textContent = strat.syn ? "Go! (同調)" : "Stay (ケンカ)";
+  const synSubEl = document.getElementById("mSynSub");
+  synSubEl.textContent = strat.syn ? "斜め引き好機" : "バーチカル意識";
+  synSubEl.className = strat.syn ? "metric-sub" : "metric-sub-warn";
+
+  // 濁り・荒れアラート
+  const alertEl = document.getElementById("alertBanner");
+  if (w.pRn24 >= 15 || w.pWnd24 >= 10) {
+    alertEl.style.display = "block";
+    alertEl.className = "alert-banner alert-warn";
+    alertEl.textContent = `⚠️ 直近24hの【${w.pRn24 >= 15 ? "大雨による激濁り" : "冬型強風による底荒れ"}】を想定した戦術です。`;
+  } else if (w.pRn48 >= 15 || w.pWnd48 >= 10) {
+    alertEl.style.display = "block";
+    alertEl.className = "alert-banner alert-info";
+    alertEl.textContent = `ℹ️ 1〜2日前の【${w.pRn48 >= 15 ? "雨からの笹濁り(回復期)" : "強風の底荒れ残り(回復期)"}】を想定した戦術です。`;
+  } else {
+    alertEl.style.display = "none";
+  }
+
+  // 釣り座ハイライト
+  document.getElementById("boatWind").textContent = `💨 風:${wcd}(${w.ws.toFixed(1)}m) / 🌊 潮:${tideLabel}`;
+  document.getElementById("boatBowLabel").textContent = boat === "横流し"
+    ? `▲ 船首: ${bowCd}向き (横流し・左舷風受け基準)`
+    : `▲ 船首: ${bowCd}向き (スパンカー風上立て)`;
+
+  ["m_left","m_right","c_left","c_right","t_left","t_right"].forEach(id => {
+    const el = document.getElementById("seat_" + id);
+    let best = (id === seat.code) || (seat.code === "m_center" && (id === "m_left" || id === "m_right")) || (seat.code === "t_center" && (id === "t_left" || id === "t_right"));
+    if (boat === "横流し") {
+      if (seat.code === "c_right" && ["m_right","c_right","t_right"].includes(id)) best = true;
+      if (seat.code === "c_left" && ["m_left","c_left","t_left"].includes(id)) best = true;
+    }
+    el.className = best ? "seat-cell seat-best" : "seat-cell";
+  });
+  document.getElementById("seatVerdict").innerHTML = `★狙い目は「${seat.name}」周辺！` + (boat === "横流し" ? `<br><span style="font-size:11px;color:#64748b;font-weight:700;">※船長が右舷を風上に向けた場合は左右が反転します。</span>` : "");
+
+  // 戦術カード反映
+  document.getElementById("tStyleTitle").textContent = `⚓️ ${depth}エリア 攻略スタイル & 推奨TGウェイト`;
+  document.getElementById("tStyleMain").textContent = strat.tac;
+  document.getElementById("tWeight").textContent = `TG ${strat.tw}g`;
+
+  document.getElementById("tTieTitle").textContent = `🦐 当たりネクタイ & 推奨形状 (${useTrailer ? "🪱 ワーム併用最適化" : "🦐 ネクタイ単体最適化"})`;
+  document.getElementById("tTieColor").textContent = strat.col;
+  document.getElementById("tTieMaker").textContent = `形状: ${strat.ts} ／ ${strat.mr}`;
+
+  document.getElementById("tTrailerMain").textContent = strat.tr.name;
+  document.getElementById("tTrailerNote").textContent = strat.tr.note;
+  document.getElementById("tTrailerAlt").textContent = `💡 補足：${strat.tr.alt}`;
+
+  document.getElementById("tSpeedTitle").textContent = `⚙️ リトリーブスピード (${reel}基準)`;
+  document.getElementById("tSpeedMain").textContent = strat.sp;
+  document.getElementById("tSpeedDetail").textContent = `目安: ${strat.spDetail}`;
+
+  document.getElementById("tHookMain").innerHTML = strat.hk;
+  document.getElementById("tExplain").textContent = strat.exp;
+  document.getElementById("tChuni").textContent = strat.chuni;
+
+  // 12時間予報＆グラフ
+  const labels = [], scores = [], knots = [];
+  let rowsHtml = "";
+  const nowJstDay = getJstDate(now).getDate();
+
+  for (let i = 1; i <= 12; i++) {
+    const ft = new Date(now.getTime() + i * 3600000);
+    const ftJst = getJstDate(ft);
+    const fw = getWeatherAt(ft);
+    const fsst = getRealtimeSst(ft);
+    const ftide = getTideData(ft, port, state.lat, state.lon);
+    const fir = tideRev ? !ftide.isUp : ftide.isUp;
+    const fstrat = calcStrategy(fw.ws, fw.wd, ftide.tf, fir, fsst.sst, fw.cld, fw.rn, depth, fw.sr, fw.ss, ft, pk, fw.pRn24, fw.pWnd24, fw.pRn48, fw.pWnd48, fsst.diff, maker, boat, reel, useTrailer);
+    const fms = calcMatsuriScore(ftide.tf, fstrat.syn, fw.ws, fsst.sst, fw.rn, fsst.diff);
+    const fseat = calcBestSeat(fw.wd, fstrat.td, fw.ws, ftide.knot, boat);
+
+    const tLbl = `${String(ftJst.getHours()).padStart(2,'0')}:00`;
+    labels.push(tLbl);
+    scores.push(fms);
+    knots.push(Math.round(ftide.knot * 10) / 10);
+
+    const wIcon = fw.wc > 50 ? "☔" : (fw.wc > 3 ? "☁️" : "☀️");
+    const tDirStr = (pk === "naruto" || pk === "tomogashima") ? (fir ? "北(上)" : "南(下)") : (fir ? "西(上)" : "東(下)");
+    const tideCell = (ftide.tf < 0.1 && ftide.knot < 0.5) ? `<span class="fc-tide-stop">転流<br>潮止</span>` : `${tDirStr}<br>${ftide.knot.toFixed(1)}kt`;
+    const sz = getSizeLabel(fstrat.ts);
+    const mainCol = fstrat.col.split(" / ")[0].split(" [")[0];
+    const scCls = fms >= 8 ? "fc-score-high" : (fms >= 6 ? "fc-score-mid" : "fc-score-low");
+    const nextDay = ftJst.getDate() !== nowJstDay ? `<span style="font-size:9px;color:#2563eb;">(翌)</span><br>` : "";
+
+    rowsHtml += `<tr>
+      <td class="fc-time">${nextDay}${tLbl}</td>
+      <td>${wIcon}<br>${degToCardinal(fw.wd)} ${fw.ws.toFixed(1)}m</td>
+      <td>${tideCell}</td>
+      <td><span class="fc-seat">${fseat.short}</span></td>
+      <td style="line-height:1.3;"><span style="font-size:10px;font-weight:700;color:#c2410c;">${mainCol}</span><br><span class="size-label ${sz.cls}">${sz.txt}</span></td>
+      <td><span class="${scCls}">${fms}</span></td>
+    </tr>`;
+  }
+  document.getElementById("forecastBody").innerHTML = rowsHtml;
+
+  const ctx = document.getElementById("tideChart").getContext("2d");
+  if (state.chart) state.chart.destroy();
+  state.chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "魔釣指数", data: scores, borderColor: "#6366f1", backgroundColor: "rgba(99,102,241,0.18)", fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 3 },
+        { label: "潮流 (kt)", data: knots, borderColor: "#0ea5e9", backgroundColor: "rgba(14,165,233,0.15)", fill: true, tension: 0.35, borderWidth: 2, pointRadius: 2.5 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { font: { size: 11, weight: "bold" } } } },
+      scales: { y: { beginAtZero: true, max: 10, ticks: { stepSize: 2, font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+    }
+  });
+}
+
+// イベントリスナー
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+
+document.getElementById("useGps").addEventListener("change", (e) => {
+  const areaGroup = document.getElementById("areaGroup");
+  if (e.target.checked) {
+    areaGroup.style.display = "none";
+    document.getElementById("locStatus").textContent = "📡 GPS測位中...";
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        state.lat = pos.coords.latitude;
+        state.lon = pos.coords.longitude;
+        document.getElementById("locStatus").textContent = "📍 GPS測位完了 (空間流力補正中)";
+        fetchData();
+      }, () => {
+        document.getElementById("locStatus").textContent = "⚠️ GPS許可なし (明石海峡で解析)";
+        fetchData();
+      });
+    }
+  } else {
+    areaGroup.style.display = "flex";
+    const key = document.getElementById("areaSelect").value;
+    state.lat = JCG_POINTS[key].lat;
+    state.lon = JCG_POINTS[key].lon;
+    document.getElementById("locStatus").textContent = `⚓️ 定点観測モード: ${JCG_POINTS[key].name}`;
+    fetchData();
+  }
+});
+
+document.getElementById("areaSelect").addEventListener("change", (e) => {
+  const key = e.target.value;
+  state.lat = JCG_POINTS[key].lat;
+  state.lon = JCG_POINTS[key].lon;
+  document.getElementById("locStatus").textContent = `⚓️ 定点観測モード: ${JCG_POINTS[key].name}`;
+  fetchData();
+});
+
+["depthSelect","reelSelect","makerSelect","boatSelect","useTrailer","tideRev","timeSlider"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderAll);
+  document.getElementById(id).addEventListener("change", renderAll);
+});
+
+document.getElementById("refreshBtn").addEventListener("click", () => {
+  state.chuniIdx = Math.floor(Math.random() * CHUNI_LINES.length);
+  fetchData();
+});
+
+// 初期起動
+fetchData();
+</script>
+</body>
+</html>
